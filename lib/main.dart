@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:invoice_generater/screen/global/global.dart';
+import 'package:hive/hive.dart';
 import 'package:hive_flutter/hive_flutter.dart';
-import 'package:invoice_generater/screen/splash/splash.dart';
+import 'package:invoice_generator_new/screen/global/global.dart';
+import 'package:invoice_generator_new/screen/splash/splash.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();

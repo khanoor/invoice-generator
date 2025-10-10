@@ -1,4 +1,4 @@
-# invoice_generater
+# invoice_generator_new
 
 A new Flutter project.
 

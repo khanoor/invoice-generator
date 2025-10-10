@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:invoice_generater/screen/global/global.dart';
-import 'package:invoice_generater/screen/home.dart';
+import 'package:invoice_generator_new/screen/global/global.dart';
+import 'package:invoice_generator_new/screen/home.dart';
 
 class Splash extends StatefulWidget {
   const Splash({Key? key}) : super(key: key);

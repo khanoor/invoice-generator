@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:hive/hive.dart';
-import 'package:invoice_generater/screen/global/global.dart';
-import 'package:invoice_generater/screen/invoice_create.dart';
-import 'package:invoice_generater/screen/invoice_details.dart';
+import 'package:invoice_generator_new/screen/global/global.dart';
+import 'package:invoice_generator_new/screen/invoice_create.dart';
+import 'package:invoice_generator_new/screen/invoice_details.dart';
 
 class Home extends StatefulWidget {
   const Home({Key? key}) : super(key: key);

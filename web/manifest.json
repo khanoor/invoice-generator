@@ -1,6 +1,6 @@
 {
-    "name": "invoice_generater",
-    "short_name": "invoice_generater",
+    "name": "invoice_generator_new",
+    "short_name": "invoice_generator_new",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

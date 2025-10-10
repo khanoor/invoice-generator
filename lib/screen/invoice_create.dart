@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:hive/hive.dart';
 import 'package:intl/intl.dart';
-import 'package:invoice_generater/screen/global/global.dart';
-import 'package:invoice_generater/screen/invoice_details.dart';
+import 'package:invoice_generator_new/screen/global/global.dart';
+import 'package:invoice_generator_new/screen/invoice_details.dart';
 
 // ignore: must_be_immutable
 class CreateInvoice extends StatefulWidget {

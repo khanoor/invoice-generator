@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:hive/hive.dart';
 import 'package:intl/intl.dart';
-import 'package:invoice_generater/screen/global/global.dart';
-import 'package:invoice_generater/screen/home.dart';
-import 'package:invoice_generater/screen/invoice/file_handle_api.dart';
-import 'package:invoice_generater/screen/invoice/pdf_invoice_api.dart';
+import 'package:invoice_generator_new/screen/global/global.dart';
+import 'package:invoice_generator_new/screen/home.dart';
+import 'package:invoice_generator_new/screen/invoice/file_handle_api.dart';
+import 'package:invoice_generator_new/screen/invoice/pdf_invoice_api.dart';
 
 // ignore: must_be_immutable
 class InvoiceDetails extends StatefulWidget {
