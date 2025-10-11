@@ -39,7 +39,7 @@ class _SplashState extends State<Splash> {
           children: [
             const Image(
               height: 200,
-              image: AssetImage('images/invoice.png'),
+              image: AssetImage('assets/invoice.png'),
               fit: BoxFit.cover,
             ),
             SizedBox(

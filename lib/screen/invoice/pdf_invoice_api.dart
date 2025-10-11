@@ -12,7 +12,7 @@ class PdfInvoiceApi {
     final pdf = pw.Document();
 
     final iconImage =
-        (await rootBundle.load('images/top.jpeg')).buffer.asUint8List();
+        (await rootBundle.load('assets/top.jpeg')).buffer.asUint8List();
 
     // STANDARD Table
     final tableHeaders = [
