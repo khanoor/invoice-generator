@@ -7,8 +7,8 @@ import 'package:invoice_generator_new/screen/invoice_details.dart';
 
 // ignore: must_be_immutable
 class CreateInvoice extends StatefulWidget {
-  int key_value;
-  CreateInvoice({Key? key, required this.key_value}) : super(key: key);
+  final Map? invoice_to_edit;
+  CreateInvoice({Key? key, this.invoice_to_edit}) : super(key: key);
 
   @override
   State<CreateInvoice> createState() => CreateInvoiceState();
@@ -23,20 +23,40 @@ class CreateInvoiceState extends State<CreateInvoice> {
   @override
   void initState() {
     super.initState();
-    ItemList = [];
-    Total_Amount = 0.0;
+    if (widget.invoice_to_edit != null) {
+      // Edit mode
+      customer_name.text = widget.invoice_to_edit!['name'];
+      customer_address.text = widget.invoice_to_edit!['address'];
+      ItemList = List.from(widget.invoice_to_edit!['items']);
+      Total_Amount = widget.invoice_to_edit!['total'];
+      currentDate = widget.invoice_to_edit!['date'];
+    } else {
+      // Create mode
+      ItemList = [];
+      Total_Amount = 0.0;
+      customer_name.clear();
+      customer_address.clear();
+    }
   }
 
   final box = Hive.box("invoice");
 
   // Add Item
   Future<void> AddItem(Map<String, dynamic> newItem) async {
-    await box.add(newItem);
+    int newKey = await box.add(newItem);
     print(newItem);
     Navigator.pushReplacement(
         context,
         MaterialPageRoute(
-            builder: (context) => InvoiceDetails(item_key: widget.key_value)));
+            builder: (context) => InvoiceDetails(item_key: newKey)));
+  }
+
+  Future<void> UpdateItem(int key, Map<String, dynamic> item) async {
+    await box.put(key, item);
+    Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(builder: (context) => InvoiceDetails(item_key: key)),
+        (Route<dynamic> route) => false);
   }
 
   String currentDate = DateFormat("dd-MM-yyyy").format(DateTime.now());
@@ -63,7 +83,7 @@ class CreateInvoiceState extends State<CreateInvoice> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text("Create Invoice"),
+        title: Text(widget.invoice_to_edit == null ? "Create Invoice" : "Edit Invoice"),
       ),
       floatingActionButton: FloatingActionButton(
         backgroundColor: app_color,
@@ -134,21 +154,11 @@ class CreateInvoiceState extends State<CreateInvoice> {
                                   style: TextStyle(
                                       fontSize: 16,
                                       fontWeight: FontWeight.bold))),
-                          // DataColumn(
-                          //     label: Text('Quantity',
-                          //         style: TextStyle(
-                          //             fontSize: 16,
-                          //             fontWeight: FontWeight.bold))),
                           DataColumn(
                               label: Text('Price',
                                   style: TextStyle(
                                       fontSize: 16,
                                       fontWeight: FontWeight.bold))),
-                          // DataColumn(
-                          //     label: Text('Total',
-                          //         style: TextStyle(
-                          //             fontSize: 16,
-                          //             fontWeight: FontWeight.bold))),
                         ],
                         rows: List.generate(
                           ItemList.length,
@@ -168,7 +178,7 @@ class CreateInvoiceState extends State<CreateInvoice> {
                                                   Total_Amount = Total_Amount -
                                                       double.parse(
                                                           ItemList[index]
-                                                                  ['item_total']
+                                                                  ['item_price']
                                                               .toString());
                                                   ItemList.removeAt(index);
                                                 });
@@ -191,19 +201,23 @@ class CreateInvoiceState extends State<CreateInvoice> {
                               cells: [
                                 DataCell(
                                   Text("${index + 1}"),
+                                  onTap: () {
+                                    showEditForm(index);
+                                  },
                                 ),
                                 DataCell(
                                   Text(ItemList[index]['item_name']),
+                                  onTap: () {
+                                    showEditForm(index);
+                                  },
                                 ),
-
                                 DataCell(
                                   Text(
                                       "${NumberFormat.currency(symbol: '', decimalDigits: 1, locale: 'Hi').format(num.parse(ItemList[index]['item_price'].toString()))}"),
+                                  onTap: () {
+                                    showEditForm(index);
+                                  },
                                 ),
-                                // DataCell(
-                                //   Text(
-                                //       "${NumberFormat.currency(symbol: '', decimalDigits: 1, locale: 'Hi').format(num.parse(ItemList[index]['item_total'].toString()))}"),
-                                // ),
                               ]),
                         ).toList(),
                       ),
@@ -222,28 +236,103 @@ class CreateInvoiceState extends State<CreateInvoice> {
               ElevatedButton(
                   onPressed: () {
                     if (customer_name.text != "") {
-                      AddItem(
-                        {
-                          'name': customer_name.text,
-                          'date': currentDate,
-                          //     DateFormat('dd-MM-yyyy').format(DateTime.now()),
-                          // 'time': DateFormat('HH:mm:ss').format(DateTime.now()),
-                          'address': customer_address.text,
-                          'items': ItemList,
-                          'total': Total_Amount,
-                        },
-                      );
-                      print(customer_name.text);
-                      print(customer_address.text);
+                      final invoiceData = {
+                        'name': customer_name.text,
+                        'date': currentDate,
+                        'address': customer_address.text,
+                        'items': ItemList,
+                        'total': Total_Amount,
+                      };
+
+                      if (widget.invoice_to_edit != null) {
+                        UpdateItem(widget.invoice_to_edit!['key'], invoiceData);
+                      } else {
+                        AddItem(invoiceData);
+                      }
                     } else {
                       Fluttertoast.showToast(msg: "Enter Name");
                     }
                   },
-                  child: Text("Generate Invoice"))
+                  child: Text(widget.invoice_to_edit == null ? "Generate Invoice" : "Update Invoice"))
             ],
           ),
         ),
       ),
+    );
+  }
+
+  showEditForm(int index) {
+    TextEditingController item_name =
+        TextEditingController(text: ItemList[index]['item_name']);
+    TextEditingController item_price =
+        TextEditingController(text: ItemList[index]['item_price']);
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) {
+        return AlertDialog(
+          content: Container(
+              alignment: Alignment.center,
+              height: 280,
+              child: Column(
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Edit Product Details',
+                          style: TextStyle(
+                            fontSize: 16,
+                          )),
+                      Spacer(),
+                      IconButton(
+                          onPressed: () {
+                            FocusScope.of(context).unfocus();
+                            Navigator.pop(context);
+                          },
+                          icon: Icon(Icons.clear_outlined)),
+                    ],
+                  ),
+                  Padding(
+                    padding: EdgeInsets.only(left: 10, top: 0, right: 10),
+                    child: TextField(
+                      controller: item_name,
+                      decoration: InputDecoration(hintText: "Work"),
+                    ),
+                  ),
+                  Padding(
+                    padding: EdgeInsets.only(
+                        left: 10, top: 10, right: 10, bottom: 15),
+                    child: TextField(
+                      keyboardType: TextInputType.number,
+                      controller: item_price,
+                      decoration: InputDecoration(hintText: "Rate"),
+                    ),
+                  ),
+                  ElevatedButton(
+                      onPressed: () {
+                        if (item_name.text != "" && item_price.text != "") {
+                          setState(() {
+                            double oldPrice =
+                                double.parse(ItemList[index]['item_price']);
+                            double newPrice = double.parse(item_price.text);
+
+                            Total_Amount = Total_Amount - oldPrice + newPrice;
+
+                            ItemList[index]['item_name'] = item_name.text;
+                            ItemList[index]['item_price'] = item_price.text;
+
+                            print(ItemList);
+                            Navigator.pop(context);
+                          });
+                        } else {
+                          Fluttertoast.showToast(msg: "Enter All Details");
+                        }
+                      },
+                      child: Text("UPDATE"))
+                ],
+              )),
+        );
+      },
     );
   }
 

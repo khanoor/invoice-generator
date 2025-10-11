@@ -5,6 +5,7 @@ import 'package:invoice_generator_new/screen/global/global.dart';
 import 'package:invoice_generator_new/screen/home.dart';
 import 'package:invoice_generator_new/screen/invoice/file_handle_api.dart';
 import 'package:invoice_generator_new/screen/invoice/pdf_invoice_api.dart';
+import 'package:invoice_generator_new/screen/invoice_create.dart';
 
 // ignore: must_be_immutable
 class InvoiceDetails extends StatefulWidget {
@@ -94,7 +95,24 @@ class InvoiceDetailsState extends State<InvoiceDetails> {
         return false;
       },
       child: Scaffold(
-        appBar: AppBar(title: Text('Invoice Details')),
+        appBar: AppBar(
+          title: Text('Invoice Details'),
+          actions: [
+            IconButton(
+              icon: Icon(Icons.edit),
+              onPressed: () {
+                Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => CreateInvoice(
+                      invoice_to_edit: existingItem,
+                    ),
+                  ),
+                );
+              },
+            )
+          ],
+        ),
         floatingActionButton: FloatingActionButton(
           backgroundColor: app_color,
           onPressed: () async {

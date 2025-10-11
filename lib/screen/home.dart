@@ -91,18 +91,13 @@ class HomeState extends State<Home> {
       ),
       floatingActionButton: FloatingActionButton(
         backgroundColor: app_color,
-        onPressed: () async {
-          String add = await Navigator.push(
-              context,
-              MaterialPageRoute(
-                  builder: (context) => CreateInvoice(
-                        key_value: listData.isEmpty ? 0 : listData.length,
-                      )));
-
-          if (add == "add") {
-            refreshData();
-            print("Test");
-          }
+        onPressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => CreateInvoice(),
+            ),
+          );
         },
         child: Icon(Icons.add),
       ),
