@@ -155,7 +155,17 @@ class CreateInvoiceState extends State<CreateInvoice> {
                                       fontSize: 16,
                                       fontWeight: FontWeight.bold))),
                           DataColumn(
-                              label: Text('Price',
+                              label: Text('Qty',
+                                  style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold))),
+                          DataColumn(
+                              label: Text('Rate',
+                                  style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold))),
+                          DataColumn(
+                              label: Text('Amount',
                                   style: TextStyle(
                                       fontSize: 16,
                                       fontWeight: FontWeight.bold))),
@@ -176,10 +186,8 @@ class CreateInvoiceState extends State<CreateInvoice> {
                                               onPressed: () {
                                                 setState(() {
                                                   Total_Amount = Total_Amount -
-                                                      double.parse(
-                                                          ItemList[index]
-                                                                  ['item_price']
-                                                              .toString());
+                                                      _itemAmount(
+                                                          ItemList[index]);
                                                   ItemList.removeAt(index);
                                                 });
                                                 Navigator.pop(context);
@@ -212,8 +220,21 @@ class CreateInvoiceState extends State<CreateInvoice> {
                                   },
                                 ),
                                 DataCell(
+                                  Text(_itemQty(ItemList[index])),
+                                  onTap: () {
+                                    showEditForm(index);
+                                  },
+                                ),
+                                DataCell(
                                   Text(
                                       "${NumberFormat.currency(symbol: '', decimalDigits: 1, locale: 'Hi').format(num.parse(ItemList[index]['item_price'].toString()))}"),
+                                  onTap: () {
+                                    showEditForm(index);
+                                  },
+                                ),
+                                DataCell(
+                                  Text(
+                                      "${NumberFormat.currency(symbol: '', decimalDigits: 1, locale: 'Hi').format(_itemAmount(ItemList[index]))}"),
                                   onTap: () {
                                     showEditForm(index);
                                   },
@@ -261,9 +282,19 @@ class CreateInvoiceState extends State<CreateInvoice> {
     );
   }
 
+  // Older invoices were saved without quantity; treat them as qty 1.
+  String _itemQty(Map item) => (item['item_quantity'] ?? '1').toString();
+
+  double _itemAmount(Map item) =>
+      double.tryParse((item['item_total'] ?? '').toString()) ??
+      (double.tryParse(_itemQty(item)) ?? 1) *
+          double.parse(item['item_price'].toString());
+
   showEditForm(int index) {
     TextEditingController item_name =
         TextEditingController(text: ItemList[index]['item_name']);
+    TextEditingController item_quantity =
+        TextEditingController(text: _itemQty(ItemList[index]));
     TextEditingController item_price =
         TextEditingController(text: ItemList[index]['item_price']);
     showDialog(
@@ -273,7 +304,7 @@ class CreateInvoiceState extends State<CreateInvoice> {
         return AlertDialog(
           content: Container(
               alignment: Alignment.center,
-              height: 280,
+              height: 340,
               child: Column(
                 children: [
                   Row(
@@ -300,6 +331,15 @@ class CreateInvoiceState extends State<CreateInvoice> {
                     ),
                   ),
                   Padding(
+                    padding: EdgeInsets.only(left: 10, top: 10, right: 10),
+                    child: TextField(
+                      keyboardType:
+                          TextInputType.numberWithOptions(decimal: true),
+                      controller: item_quantity,
+                      decoration: InputDecoration(hintText: "Qty"),
+                    ),
+                  ),
+                  Padding(
                     padding: EdgeInsets.only(
                         left: 10, top: 10, right: 10, bottom: 15),
                     child: TextField(
@@ -310,16 +350,20 @@ class CreateInvoiceState extends State<CreateInvoice> {
                   ),
                   ElevatedButton(
                       onPressed: () {
-                        if (item_name.text != "" && item_price.text != "") {
+                        final qty = double.tryParse(item_quantity.text);
+                        final rate = double.tryParse(item_price.text);
+                        if (item_name.text != "" && qty != null && rate != null) {
                           setState(() {
-                            double oldPrice =
-                                double.parse(ItemList[index]['item_price']);
-                            double newPrice = double.parse(item_price.text);
+                            double oldAmount = _itemAmount(ItemList[index]);
+                            double newAmount = qty * rate;
 
-                            Total_Amount = Total_Amount - oldPrice + newPrice;
+                            Total_Amount = Total_Amount - oldAmount + newAmount;
 
                             ItemList[index]['item_name'] = item_name.text;
+                            ItemList[index]['item_quantity'] =
+                                item_quantity.text;
                             ItemList[index]['item_price'] = item_price.text;
+                            ItemList[index]['item_total'] = "$newAmount";
 
                             print(ItemList);
                             Navigator.pop(context);
@@ -347,7 +391,7 @@ class CreateInvoiceState extends State<CreateInvoice> {
         return AlertDialog(
           content: Container(
               alignment: Alignment.center,
-              height: 280,
+              height: 340,
               child: Column(
                 children: [
                   Row(
@@ -374,14 +418,15 @@ class CreateInvoiceState extends State<CreateInvoice> {
                       decoration: InputDecoration(hintText: "Work"),
                     ),
                   ),
-                  // Padding(
-                  //   padding: EdgeInsets.only(left: 10, top: 10, right: 10),
-                  //   child: TextField(
-                  //     keyboardType: TextInputType.number,
-                  //     controller: item_quantity,
-                  //     decoration: InputDecoration(hintText: "Quantity in KG"),
-                  //   ),
-                  // ),
+                  Padding(
+                    padding: EdgeInsets.only(left: 10, top: 10, right: 10),
+                    child: TextField(
+                      keyboardType:
+                          TextInputType.numberWithOptions(decimal: true),
+                      controller: item_quantity,
+                      decoration: InputDecoration(hintText: "Qty"),
+                    ),
+                  ),
                   Padding(
                     padding: EdgeInsets.only(
                         left: 10, top: 10, right: 10, bottom: 15),
@@ -393,19 +438,20 @@ class CreateInvoiceState extends State<CreateInvoice> {
                   ),
                   ElevatedButton(
                       onPressed: () {
-                        if (item_name.text != "" && item_price.text != "") {
+                        final qty = double.tryParse(item_quantity.text);
+                        final rate = double.tryParse(item_price.text);
+                        if (item_name.text != "" && qty != null && rate != null) {
                           setState(() {
+                            final amount = qty * rate;
                             Map<String, String> data = {
-                              'item_price': item_price.text,
                               'item_name': item_name.text,
-                              // 'item_total':
-                              //     "${double.parse(item_price.text)}",
+                              'item_quantity': item_quantity.text,
+                              'item_price': item_price.text,
+                              'item_total': "$amount",
                             };
 
                             ItemList.add(data);
-                            Total_Amount = Total_Amount +
-                                double.parse(
-                                    "${double.parse(item_price.text)}");
+                            Total_Amount = Total_Amount + amount;
                             print(ItemList);
                             Navigator.pop(context);
                           });

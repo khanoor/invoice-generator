@@ -169,21 +169,21 @@ class InvoiceDetailsState extends State<InvoiceDetails> {
                           style: TextStyle(
                               fontSize: 16, fontWeight: FontWeight.bold))),
                   DataColumn(
-                      label: Text('Item Name',
+                      label: Text('Particular',
                           style: TextStyle(
                               fontSize: 16, fontWeight: FontWeight.bold))),
-                  // DataColumn(
-                  //     label: Text('Quantity',
-                  //         style: TextStyle(
-                  //             fontSize: 16, fontWeight: FontWeight.bold))),
                   DataColumn(
-                      label: Text('Price',
+                      label: Text('Qty',
                           style: TextStyle(
                               fontSize: 16, fontWeight: FontWeight.bold))),
-                  // DataColumn(
-                  //     label: Text('Total',
-                  //         style: TextStyle(
-                  //             fontSize: 16, fontWeight: FontWeight.bold))),
+                  DataColumn(
+                      label: Text('Rate',
+                          style: TextStyle(
+                              fontSize: 16, fontWeight: FontWeight.bold))),
+                  DataColumn(
+                      label: Text('Amount',
+                          style: TextStyle(
+                              fontSize: 16, fontWeight: FontWeight.bold))),
                 ],
                 rows: List.generate(
                   itemData.length,
@@ -194,17 +194,17 @@ class InvoiceDetailsState extends State<InvoiceDetails> {
                     DataCell(
                       Text(itemData[index]['item_name']),
                     ),
-                    // DataCell(
-                    //   Text(itemData[index]['item_quantity']),
-                    // ),
+                    DataCell(
+                      Text("${itemData[index]['item_quantity'] ?? '1'}"),
+                    ),
                     DataCell(
                       Text(
                           "${NumberFormat.currency(symbol: '', decimalDigits: 1, locale: 'Hi').format(num.parse(itemData[index]['item_price'].toString()))}"),
                     ),
-                    // DataCell(
-                    //   Text(
-                    //       "${NumberFormat.currency(symbol: '', decimalDigits: 1, locale: 'Hi').format(num.parse(itemData[index]['item_total'].toString()))}"),
-                    // ),
+                    DataCell(
+                      Text(
+                          "${NumberFormat.currency(symbol: '', decimalDigits: 1, locale: 'Hi').format(num.tryParse('${itemData[index]['item_total'] ?? ''}') ?? (num.tryParse('${itemData[index]['item_quantity'] ?? 1}') ?? 1) * num.parse(itemData[index]['item_price'].toString()))}"),
+                    ),
                   ]),
                 ).toList(),
               ),

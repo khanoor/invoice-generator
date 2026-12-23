@@ -12,36 +12,39 @@ class PdfInvoiceApi {
     final pdf = pw.Document();
 
     final iconImage =
-        (await rootBundle.load('assets/top.jpeg')).buffer.asUint8List();
+        (await rootBundle.load('assets/top1.jpeg')).buffer.asUint8List();
 
     // STANDARD Table
     final tableHeaders = [
       'SR NO.',
-      'ITEMS',
-      'PRICE',
-      // 'RATE',
-      // 'TOTAL',
+      'PARTICULAR',
+      'QTY',
+      'RATE',
+      'AMOUNT',
     ];
 
-    final tableData = [[]];
+    final amountFormat =
+        NumberFormat.currency(symbol: '', decimalDigits: 1, locale: 'Hi');
 
-    List.generate(data.length, (index) {
-      String sr = "${index + 1}";
-      String name = data[index]["item_name"];
-      // String quty = data[index]["item_quantity"];
-      String price = data[index]["item_price"];
-      // String total = data[index]["item_total"];
+    final tableData = <List<String>>[];
 
-      List d = [
-        sr,
+    for (int index = 0; index < data.length; index++) {
+      final item = data[index];
+      final String name = item["item_name"].toString();
+      // Older invoices were saved without quantity; treat them as qty 1.
+      final num qty = num.tryParse('${item["item_quantity"] ?? ''}') ?? 1;
+      final num rate = num.tryParse('${item["item_price"]}') ?? 0;
+      final num amount =
+          num.tryParse('${item["item_total"] ?? ''}') ?? (qty * rate);
+
+      tableData.add([
+        '${index + 1}',
         name,
-        // quty,
-        price,
-        // total,
-      ];
-      //  d.add(service);
-      tableData.add(d);
-    });
+        qty % 1 == 0 ? qty.toInt().toString() : qty.toString(),
+        amountFormat.format(rate),
+        amountFormat.format(amount),
+      ]);
+    }
 
     pdf.addPage(
       pw.MultiPage(
@@ -104,7 +107,7 @@ class PdfInvoiceApi {
             pw.Table.fromTextArray(
               headers: tableHeaders,
               data: tableData,
-              border: null,
+              border: pw.TableBorder.all(color: PdfColors.grey600, width: 0.5),
               headerStyle: pw.TextStyle(fontWeight: pw.FontWeight.bold),
               headerDecoration:
                   const pw.BoxDecoration(color: PdfColors.grey300),
@@ -113,15 +116,15 @@ class PdfInvoiceApi {
                 0: pw.Alignment.center,
                 1: pw.Alignment.centerLeft,
                 2: pw.Alignment.center,
-                // 3: pw.Alignment.center,
-                // 4: pw.Alignment.center,
+                3: pw.Alignment.centerRight,
+                4: pw.Alignment.centerRight,
               },
               columnWidths: {
-                0: const pw.FlexColumnWidth(40),
-                1: const pw.FlexColumnWidth(220),
-                2: const pw.FlexColumnWidth(100),
-                // 3: const pw.FlexColumnWidth(100),
-                // 4: const pw.FlexColumnWidth(100),
+                0: const pw.FlexColumnWidth(45),
+                1: const pw.FlexColumnWidth(200),
+                2: const pw.FlexColumnWidth(50),
+                3: const pw.FlexColumnWidth(80),
+                4: const pw.FlexColumnWidth(90),
               },
             ),
 
