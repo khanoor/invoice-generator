@@ -49,10 +49,10 @@ class PdfInvoiceApi {
     pdf.addPage(
       pw.MultiPage(
         header: (context) {
-          return pw.Image(
-            pw.MemoryImage(iconImage),
-            // height: 60,
-            // width: 72,
+          // PDF y-axis points up, so a positive y offset moves the image up.
+          return pw.Transform.translate(
+            offset: const PdfPoint(0, 10),
+            child: pw.Image(pw.MemoryImage(iconImage)),
           );
         },
         build: (context) {
