@@ -120,7 +120,7 @@ class PdfInvoiceApi {
                 4: pw.Alignment.centerRight,
               },
               columnWidths: {
-                0: const pw.FlexColumnWidth(45),
+                0: const pw.FixedColumnWidth(60),
                 1: const pw.FlexColumnWidth(200),
                 2: const pw.FlexColumnWidth(50),
                 3: const pw.FlexColumnWidth(80),
