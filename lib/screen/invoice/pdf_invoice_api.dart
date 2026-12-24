@@ -12,7 +12,7 @@ class PdfInvoiceApi {
     final pdf = pw.Document();
 
     final iconImage =
-        (await rootBundle.load('assets/top1.jpeg')).buffer.asUint8List();
+        (await rootBundle.load('assets/top1.png')).buffer.asUint8List();
 
     // STANDARD Table
     final tableHeaders = [
@@ -32,7 +32,9 @@ class PdfInvoiceApi {
       final item = data[index];
       final String name = item["item_name"].toString();
       // Older invoices were saved without quantity; treat them as qty 1.
-      final num qty = num.tryParse('${item["item_quantity"] ?? ''}') ?? 1;
+      // Qty may be text like "2 pcs"; show it as typed.
+      final String qtyText = '${item["item_quantity"] ?? '1'}';
+      final num qty = num.tryParse(qtyText) ?? 1;
       final num rate = num.tryParse('${item["item_price"]}') ?? 0;
       final num amount =
           num.tryParse('${item["item_total"] ?? ''}') ?? (qty * rate);
@@ -40,7 +42,9 @@ class PdfInvoiceApi {
       tableData.add([
         '${index + 1}',
         name,
-        qty % 1 == 0 ? qty.toInt().toString() : qty.toString(),
+        num.tryParse(qtyText) == null
+            ? qtyText
+            : (qty % 1 == 0 ? qty.toInt().toString() : qty.toString()),
         amountFormat.format(rate),
         amountFormat.format(amount),
       ]);
@@ -48,18 +52,22 @@ class PdfInvoiceApi {
 
     pdf.addPage(
       pw.MultiPage(
+        // Default A4 margins are 2cm; the top is 10pt smaller so the header
+        // image sits higher without leaving a gap below it.
+        margin: const pw.EdgeInsets.fromLTRB(
+          2 * PdfPageFormat.cm,
+          2 * PdfPageFormat.cm - 10,
+          2 * PdfPageFormat.cm,
+          2 * PdfPageFormat.cm,
+        ),
         header: (context) {
-          // PDF y-axis points up, so a positive y offset moves the image up.
-          return pw.Transform.translate(
-            offset: const PdfPoint(0, 10),
-            child: pw.Image(pw.MemoryImage(iconImage)),
-          );
+          return pw.Image(pw.MemoryImage(iconImage));
         },
         build: (context) {
           return [
             pw.Padding(
               padding:
-                  pw.EdgeInsets.only(left: 20, top: 20, right: 20, bottom: 10),
+                  pw.EdgeInsets.only(left: 20, top: 0, right: 20, bottom: 0),
               child: pw.Row(
                 children: [
                   pw.Column(
@@ -74,9 +82,6 @@ class PdfInvoiceApi {
                         height: 5,
                       ),
                       pw.Text("${list[0]['address']}"),
-                      pw.SizedBox(
-                        height: 5,
-                      ),
 
                       // - ${list[0]['time']}"),
                     ],
@@ -92,7 +97,6 @@ class PdfInvoiceApi {
               ),
             ),
 
-            pw.SizedBox(height: 1 * PdfPageFormat.mm),
             // pw.Divider(),
             // pw.SizedBox(height: 1 * PdfPageFormat.mm),
             // pw.Text(
@@ -100,9 +104,8 @@ class PdfInvoiceApi {
             //   textAlign: pw.TextAlign.justify,
             // ),
 
-            pw.SizedBox(height: 1 * PdfPageFormat.mm),
-            pw.Divider(),
-            pw.SizedBox(height: 1 * PdfPageFormat.mm),
+            // Thin gap: Divider reserves 16pt by default.
+            pw.Divider(height: 14),
 
             pw.Table.fromTextArray(
               headers: tableHeaders,
@@ -144,6 +147,15 @@ class PdfInvoiceApi {
             pw.SizedBox(height: 1 * PdfPageFormat.mm),
             pw.Divider(),
             pw.SizedBox(height: 1 * PdfPageFormat.mm),
+            pw.Container(
+              padding: pw.EdgeInsets.only(right: 20),
+              alignment: pw.Alignment.centerRight,
+              child: pw.Text(
+                "Shamim Khan",
+                style:
+                    pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold),
+              ),
+            ),
 
             // pw.SizedBox(height: 2 * PdfPageFormat.mm),
             // pw.Container(height: 1, color: PdfColors.grey400),

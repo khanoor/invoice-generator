@@ -99,7 +99,7 @@ class HomeState extends State<Home> {
             ),
           );
         },
-        child: Icon(Icons.add),
+        child: Icon(Icons.add, color: Colors.white,),
       ),
       body: Stack(
         children: [

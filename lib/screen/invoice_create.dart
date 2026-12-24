@@ -285,9 +285,18 @@ class CreateInvoiceState extends State<CreateInvoice> {
   // Older invoices were saved without quantity; treat them as qty 1.
   String _itemQty(Map item) => (item['item_quantity'] ?? '1').toString();
 
+  // Qty may contain words ("2 pcs", "5 kg"); the first number in it is used
+  // for the amount. Text with no number at all (e.g. "Lot") counts as 1.
+  // Returns null only when the field is empty.
+  double? _qtyNumber(String text) {
+    if (text.trim().isEmpty) return null;
+    final match = RegExp(r'\d+(\.\d+)?').firstMatch(text);
+    return match == null ? 1 : double.parse(match.group(0)!);
+  }
+
   double _itemAmount(Map item) =>
       double.tryParse((item['item_total'] ?? '').toString()) ??
-      (double.tryParse(_itemQty(item)) ?? 1) *
+      (_qtyNumber(_itemQty(item)) ?? 1) *
           double.parse(item['item_price'].toString());
 
   showEditForm(int index) {
@@ -333,8 +342,7 @@ class CreateInvoiceState extends State<CreateInvoice> {
                   Padding(
                     padding: EdgeInsets.only(left: 10, top: 10, right: 10),
                     child: TextField(
-                      keyboardType:
-                          TextInputType.numberWithOptions(decimal: true),
+                      keyboardType: TextInputType.text,
                       controller: item_quantity,
                       decoration: InputDecoration(hintText: "Qty"),
                     ),
@@ -350,7 +358,7 @@ class CreateInvoiceState extends State<CreateInvoice> {
                   ),
                   ElevatedButton(
                       onPressed: () {
-                        final qty = double.tryParse(item_quantity.text);
+                        final qty = _qtyNumber(item_quantity.text);
                         final rate = double.tryParse(item_price.text);
                         if (item_name.text != "" && qty != null && rate != null) {
                           setState(() {
@@ -421,8 +429,7 @@ class CreateInvoiceState extends State<CreateInvoice> {
                   Padding(
                     padding: EdgeInsets.only(left: 10, top: 10, right: 10),
                     child: TextField(
-                      keyboardType:
-                          TextInputType.numberWithOptions(decimal: true),
+                      keyboardType: TextInputType.text,
                       controller: item_quantity,
                       decoration: InputDecoration(hintText: "Qty"),
                     ),
@@ -438,7 +445,7 @@ class CreateInvoiceState extends State<CreateInvoice> {
                   ),
                   ElevatedButton(
                       onPressed: () {
-                        final qty = double.tryParse(item_quantity.text);
+                        final qty = _qtyNumber(item_quantity.text);
                         final rate = double.tryParse(item_price.text);
                         if (item_name.text != "" && qty != null && rate != null) {
                           setState(() {
